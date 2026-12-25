@@ -1,6 +1,6 @@
 # musogrooves
 
-A metronome and a backing band for the browser. Give it a chord progression and a groove, and it plays drums, bass, chords and synth in time. All sounds are made with Web Audio; there are no samples and no user interface. Extracted from musobuddy. It uses [musochords](../musochords) to voice the chords.
+A metronome and a backing band for the browser. Give it a chord progression and a groove, and it plays drums, bass, chords and synth in time. All sounds are made with Web Audio; there are no samples and no user interface. Extracted from musobuddy. It uses [musochords](https://github.com/geksiong/musochords) to voice the chords.
 
 `examples/index.html` is a small player. Run `npm run build`, serve this folder (`npx serve .`) and open `/examples/`.
 
@@ -73,7 +73,9 @@ These are carried over unchanged from musobuddy.
 
 ## Development
 
-musochords must be next to this folder, and built. `npm test`, `npm run typecheck`, `npm run build`
+`npm install` gets musochords from GitHub, at the version tag given in `package.json`.
+
+`npm test`, `npm run typecheck`, `npm run build`
 
 ## License
 

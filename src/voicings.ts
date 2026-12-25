@@ -1,5 +1,5 @@
 // The only file that uses musochords.
-import { solveProgressionVoicings, type PianoVoicing, type PianoVoicingStyle } from 'musochords';
+import { parseChordDetails, solveProgressionVoicings, type PianoVoicing, type PianoVoicingStyle } from 'musochords';
 import { getEffectiveChord, type BeatChord } from './progression.js';
 
 export type { PianoVoicing, PianoVoicingStyle };
@@ -15,4 +15,10 @@ export function voiceProgression(progression: readonly BeatChord[], style: Piano
   if (chords.length === 0) return progression.map(() => null);
   const voicings = solveProgressionVoicings(chords, style);
   return chordOfBeat.map(i => voicings[i] ?? null);
+}
+
+/** Semitones above C for each note of a chord, e.g. [2, 5, 9] for Dm. Not a chord: C major. */
+export function getIntervalsForChord(chordName: string): number[] {
+  const chord = parseChordDetails(chordName);
+  return chord ? chord.intervals.map(i => i + chord.rootPitchClass) : [0, 4, 7];
 }

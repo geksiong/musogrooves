@@ -22,7 +22,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "musochords": "file:../musochords"
+    "musochords": "github:geksiong/musochords#v0.2.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -21,7 +21,7 @@ export * from './progression-presets.js';
 export * from './progression-library.js';
 export * from './suggestions.js';
 export * from './chords.js';
-export { voiceProgression, type PianoVoicing, type PianoVoicingStyle } from './voicings.js';
+export { getIntervalsForChord, voiceProgression, type PianoVoicing, type PianoVoicingStyle } from './voicings.js';
 
 export { createAudioOutput, type AudioOutput, type AudioOutputSource } from './output.js';
 export { Store } from './store.js';

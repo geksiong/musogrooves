@@ -1,7 +1,6 @@
-import { getIntervalsForChord } from './chords.js';
 import type { GroovePatternPreset } from './groove-types.js';
 import { getEffectiveChord, type BeatChord } from './progression.js';
-import type { PianoVoicing } from './voicings.js';
+import { getIntervalsForChord, type PianoVoicing } from './voicings.js';
 
 export type TrackName = 'rhythm' | 'bass' | 'synth' | 'percussion';
 
