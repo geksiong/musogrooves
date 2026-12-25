@@ -4,6 +4,14 @@ A metronome and a backing band for the browser. Give it a chord progression and 
 
 `examples/index.html` is a small player. Run `npm run build`, serve this folder (`npx serve .`) and open `/examples/`.
 
+## Install
+
+The package is not on npm. Install a version tag from GitHub; the tags include the built files, `main` does not:
+
+```sh
+npm install github:geksiong/musogrooves#v0.1.0
+```
+
 ## Metronome
 
 ```ts
