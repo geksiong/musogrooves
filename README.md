@@ -26,7 +26,7 @@ A `BeatPattern` has one or more voices, each with a sound and a pattern of `0` (
 import { createProgression, GROOVE_PRESETS, GroovePlayer } from 'musogrooves';
 
 const player = new GroovePlayer(metronome, {
-  progression: createProgression(['Dm7', '', 'G7', '', 'Cmaj7', '', '', '']),  // one entry per beat; '' carries on
+  progression: createProgression(['Dm7', '', 'G7', '', 'Cmaj7', '', '', '']),  // one entry per beat; '' carries on, 'N.C.' rests
   groove: GROOVE_PRESETS.find(g => g.genre === 'Jazz')!,
 });
 player.start();                             // counts in for a measure, then loops
@@ -37,6 +37,7 @@ player.update({ groove: null, arpeggio: { preset: 'Up-Down', rate: '2x' } });  /
 
 A groove does not set the tempo or the time signature. Do that on the metronome, from its `defaultBpm` and `timeSignature`.
 
+- On `N.C.` (no chord) only the drums play, until the next chord. Musobuddy plays it as C major. Other names that are not chords still play as C major.
 - `setGrooveStep`, `setPercussionStep`, `addPercussionLayer`, `setDrumSet` and others change a groove; `insertBeat`, `deleteBeat`, `transposeProgression` and others a progression. They return a new object to give to `update`.
 - `PROGRESSION_PRESETS` and `CHORD_PROGRESSIONS_LIBRARY` have progressions, `getSuggestedChords` ideas for the next chord, and `RHYTHM_INSTRUMENTS`, `BASS_INSTRUMENTS`, `SYNTH_INSTRUMENTS` and `DRUM_SETS` the sounds.
 - `planBeat` works out the sounds of a beat without playing them.

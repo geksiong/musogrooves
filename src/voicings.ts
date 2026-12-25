@@ -1,6 +1,6 @@
 // The only file that uses musochords.
 import { parseChordDetails, solveProgressionVoicings, type PianoVoicing, type PianoVoicingStyle } from 'musochords';
-import { getEffectiveChord, type BeatChord } from './progression.js';
+import { getEffectiveChord, isNoChord, type BeatChord } from './progression.js';
 
 export type { PianoVoicing, PianoVoicingStyle };
 
@@ -9,7 +9,8 @@ export function voiceProgression(progression: readonly BeatChord[], style: Piano
   const chords: string[] = [];
   const chordOfBeat = progression.map((_, beat) => {
     const chord = getEffectiveChord(progression, beat)?.chord;
-    if (chord && chord !== chords.at(-1)) chords.push(chord);
+    if (!chord || isNoChord(chord)) return -1;
+    if (chord !== chords.at(-1)) chords.push(chord);
     return chords.length - 1;
   });
   if (chords.length === 0) return progression.map(() => null);

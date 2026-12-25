@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BASS_INSTRUMENTS, CHORD_PROGRESSIONS_LIBRARY, DRUM_SETS, GROOVE_PRESETS, PROGRESSION_PRESETS, RHYTHM_INSTRUMENTS,
-  SYNTH_INSTRUMENTS, addPercussionLayer, createProgression, deleteBeat, getEffectiveChord, insertBeat, planBeat,
+  SYNTH_INSTRUMENTS, addPercussionLayer, createProgression, deleteBeat, getEffectiveChord, insertBeat, isNoChord, planBeat,
   removePercussionLayer, semitonesBetweenKeys, setDrumSet, setGrooveStep, setPercussionStep, togglePercussionSolo,
   transposeProgression, voiceProgression, type GroovePatternPreset, type PlanSettings, type TrackSettings,
 } from '../src/index.js';
@@ -43,6 +43,23 @@ describe('planBeat', () => {
     expect(sounds.flatMap(s => ('notes' in s ? s.notes : []))).toEqual([60, 64, 67, 64]);
   });
 
+  it('plays only the drums on N.C.', () => {
+    const synthGroove = { ...groove, synthPattern: ['PAD', 'PUSH_NEXT_LEAD'] } as GroovePatternPreset;
+    const more = { groove: synthGroove, progression: createProgression(['C', 'N.C.', '', 'F']) };
+    const beat = (i: number, extra: Partial<PlanSettings> = {}) => {
+      const { sounds, steps } = planBeat(settings({ ...more, ...extra }), i, 4, 0, 1);
+      return { tracks: sounds.map(s => `${s.track}@${s.time}`), push: steps.at(-1)?.push };
+    };
+    // the N.C. is not pushed early, but the chord after it is
+    expect(beat(0)).toEqual({ tracks: ['rhythm@0', 'bass@0', 'synth@0', 'percussion@0', 'bass@0.6'], push: null });
+    expect(beat(1)).toEqual({ tracks: ['percussion@0'], push: null });
+    expect(beat(2)).toEqual({ tracks: ['percussion@0', 'rhythm@0.6', 'synth@0.6'], push: { fromBeat: 2, toBeat: 3, chord: 'F' } });
+    const rest = { groove: null, progression: createProgression(['N.C.', 'C']) };
+    for (const preset of ['Block', 'Up', 'Double-Time Strum']) {
+      expect(beat(0, { ...rest, arpeggio: { preset, rate: '2x' } }).tracks).toEqual([]);
+    }
+  });
+
   it('is silent without chords', () => {
     expect(planBeat(settings({ progression: createProgression(['', '-']) }), 0, 4, 0, 1)).toEqual({ sounds: [], steps: [] });
   });
@@ -61,6 +78,14 @@ describe('progressions', () => {
     expect(a).not.toBeNull();
     expect(b).toBe(a);
     expect(c).not.toBe(a);
+  });
+
+  it('gives N.C. no voicing, and leads past it', () => {
+    const [a, b, c, d] = voiceProgression(createProgression(['C', 'N.C.', '', 'F']), 'smooth_voice_leading');
+    expect([b, c]).toEqual([null, null]);
+    expect([a, d]).toEqual(voiceProgression(createProgression(['C', 'F']), 'smooth_voice_leading'));
+    expect(['N.C.', 'NC', 'n.c.', 'C', 'Nc7', ''].map(isNoChord)).toEqual([true, true, true, false, false, false]);
+    expect(transposeProgression([{ name: 'N.C.' }], 3)).toEqual([{ name: 'N.C.' }]);
   });
 
   it('edits and transposes', () => {

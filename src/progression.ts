@@ -1,6 +1,6 @@
 import { ROOT_OFFSETS, toggleEnharmonicSpelling, transposeChord } from './chords.js';
 
-/** What sounds on one beat. An empty name carries on the chord before it. */
+/** What sounds on one beat. An empty name carries on the chord before it, and "N.C." is a rest. */
 export interface BeatChord { name: string }
 
 /** A beat with an id, for use as a key in lists. */
@@ -15,7 +15,10 @@ export function isValidChordName(name?: string | null): boolean {
   return !!name && !['', '-', '—', '–', '_'].includes(name.trim());
 }
 
-/** The chord sounding on a beat: its own, or the last one before it, going round from the end if need be. */
+/** Whether a name means "no chord": "N.C." or "NC". Only the drums play then. */
+export const isNoChord = (name: string): boolean => /^n\.?c\.?$/i.test(name.trim());
+
+/** The chord (or "N.C.") of a beat: its own, or the last one before it, going round from the end if need be. */
 export function getEffectiveChord(
   progression: readonly BeatChord[], beatIndex: number,
 ): { chord: string; isExplicit: boolean } | null {

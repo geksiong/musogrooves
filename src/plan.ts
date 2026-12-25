@@ -1,5 +1,5 @@
 import type { GroovePatternPreset } from './groove-types.js';
-import { getEffectiveChord, type BeatChord } from './progression.js';
+import { getEffectiveChord, isNoChord, type BeatChord } from './progression.js';
 import { getIntervalsForChord, type PianoVoicing } from './voicings.js';
 
 export type TrackName = 'rhythm' | 'bass' | 'synth' | 'percussion';
@@ -91,6 +91,9 @@ export function planBeat(
   };
   const now = chordAt(beatIndex, current.chord);
   const next = chordAt(nextIndex, following.chord);
+  const nowRests = isNoChord(current.chord);
+  const nextRests = isNoChord(following.chord);
+  const rests = (trigger = '') => (trigger.startsWith('PUSH_NEXT') ? nextRests : nowRests);
 
   const play = (track: 'rhythm' | 'bass' | 'synth', at: number, notes: number[], duration: number, gain: number, accent = false) => {
     plan.sounds.push({ track, instrument: instruments[track], notes, duration, accent, volume: trackVolume(track) * gain, time: at });
@@ -107,7 +110,7 @@ export function planBeat(
       const step = ((beat % beatsPerMeasure) * perBeat + s) % patternLength;
 
       const chordTrigger = groove.chordPattern[step] ?? 'OFF';
-      if (audible.rhythm) {
+      if (audible.rhythm && !rests(chordTrigger)) {
         switch (chordTrigger) {
           case 'CHORD': play('rhythm', at, now.notes, 1.1, 0.95); break;
           case 'CHORD_ACCENT': play('rhythm', at, now.notes, 1.1, 1.15, true); break;
@@ -120,7 +123,7 @@ export function planBeat(
         }
       }
 
-      if (audible.bass) {
+      if (audible.bass && !rests(groove.bassPattern[step])) {
         switch (groove.bassPattern[step]) {
           case 'ROOT': play('bass', at, [now.bass], 1, 0.95); break;
           case 'ROOT_ACCENT': play('bass', at, [now.bass], 1, 1.15, true); break;
@@ -132,7 +135,7 @@ export function planBeat(
         }
       }
 
-      if (audible.synth) {
+      if (audible.synth && !rests(groove.synthPattern?.[step])) {
         switch (groove.synthPattern?.[step]) {
           case 'PAD': {
             const duration = Math.min(1.1, beatDuration * (perBeat > 2 ? 0.9 : 1.15));
@@ -159,7 +162,7 @@ export function planBeat(
         }
       }
 
-      const push = chordTrigger.startsWith('PUSH_NEXT') ? { fromBeat: beatIndex, toBeat: nextIndex, chord: following.chord } : null;
+      const push = chordTrigger.startsWith('PUSH_NEXT') && !nextRests ? { fromBeat: beatIndex, toBeat: nextIndex, chord: following.chord } : null;
       plan.steps.push({ time: at, beatIndex, step, push });
     }
     return plan;
@@ -167,7 +170,7 @@ export function planBeat(
 
   // Without a groove: block chords or an arpeggio, and the bass on the first beat of the measure.
   const firstOfMeasure = beat % beatsPerMeasure === 0;
-  if (audible.bass && firstOfMeasure) play('bass', time, [now.bass], 2, 1, true);
+  if (audible.bass && firstOfMeasure && !nowRests) play('bass', time, [now.bass], 2, 1, true);
 
   const { preset, rate } = settings.arpeggio;
   const halfTime = rate === '0.5x';
@@ -177,7 +180,7 @@ export function planBeat(
   const notes = preset.includes('2 Octaves') ? [...now.notes, ...now.notes.map(n => n + 12)] : now.notes;
 
   plan.steps.push({ time, beatIndex, step: null, push: null });
-  if (!audible.rhythm) return plan;
+  if (!audible.rhythm || nowRests) return plan;
   for (let s = 0; s < perBeat; s++) {
     const at = time + s * stepDuration;
     if (preset === 'Block') {
