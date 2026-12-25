@@ -1,6 +1,6 @@
 {
   "name": "musogrooves",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Metronome and backing-track engine: chord progressions played with drum, bass, chord and synth grooves",
   "license": "MIT",
@@ -22,7 +22,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "musochords": "github:geksiong/musochords#v0.2.0"
+    "musochords": "github:geksiong/musochords#v0.2.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

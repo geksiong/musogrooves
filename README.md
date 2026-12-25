@@ -9,7 +9,7 @@ A metronome and a backing band for the browser. Give it a chord progression and 
 The package is not on npm. Install a version tag from GitHub; the tags include the built files, `main` does not:
 
 ```sh
-npm install github:geksiong/musogrooves#v0.1.0
+npm install github:geksiong/musogrooves#v0.1.1
 ```
 
 ## Metronome
