@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>musogrooves</title>
+<style>
+  body { font: 16px system-ui; max-width: 40rem; margin: 2rem auto; padding: 0 1rem }
+  label { display: block; margin: .6rem 0 }
+  #chords { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px }
+  #chords span { padding: .6rem; background: #eee; color: #222; min-height: 1.2em }
+  #chords .now { background: #ffc83d }
+</style>
+<script type="importmap">{ "imports": { "musochords": "../node_modules/musochords/dist/index.js" } }</script>
+<h1>musogrooves</h1>
+<button id="play">Play</button> <button id="click">Metronome</button> <span id="status"></span>
+<label>Tempo <input id="bpm" type="range" min="40" max="220"> <output id="bpmText"></output></label>
+<label>Groove <select id="groove"></select></label>
+<label>Progression <select id="progression"></select></label>
+<div id="chords"></div>
+<script type="module">
+  import { GROOVE_PRESETS, GroovePlayer, METRONOME_PRESETS, Metronome, PROGRESSION_PRESETS, createProgression } from '../dist/index.js';
+
+  const $ = id => document.getElementById(id);
+  const metronome = new Metronome();
+  const player = new GroovePlayer(metronome);
+  Object.assign(window, { metronome, player });
+
+  const fill = (select, items) => select.append(...items.map(item => new Option(`${item.genre}: ${item.name}`, item.id)));
+  fill($('groove'), GROOVE_PRESETS);
+  fill($('progression'), PROGRESSION_PRESETS);
+
+  $('play').onclick = () => (player.getState().isPlaying ? player.stop() : player.start());
+  $('click').onclick = () => (metronome.getState().isPlaying ? metronome.stop() : metronome.start());
+  $('bpm').oninput = () => metronome.setBpm(+$('bpm').value);
+  $('groove').onchange = () => {
+    const groove = GROOVE_PRESETS.find(g => g.id === $('groove').value);
+    player.update({ groove });
+    metronome.setBpm(groove.defaultBpm);
+    const pattern = METRONOME_PRESETS.find(p => p.timeSignature === groove.timeSignature);
+    if (pattern) metronome.setPattern(pattern);
+  };
+  $('progression').onchange = () =>
+    player.update({ progression: createProgression(PROGRESSION_PRESETS.find(p => p.id === $('progression').value).chordsPerBeat) });
+
+  const draw = () => {
+    const { progression, currentIndex, isPlaying, isPendingStart, countInBeat, push } = player.getState();
+    const { bpm, isPlaying: clicking } = metronome.getState();
+    $('play').textContent = isPlaying ? 'Stop' : 'Play';
+    $('click').textContent = clicking ? 'Metronome off' : 'Metronome on';
+    $('bpm').value = $('bpmText').value = bpm;
+    $('status').textContent = isPendingStart ? 'waiting for the next measure' : countInBeat ? `count-in ${countInBeat}` : push ? `→ ${push.chord}` : '';
+    $('chords').replaceChildren(...progression.map((beat, i) => {
+      const span = document.createElement('span');
+      span.textContent = beat.name || '·';
+      if (isPlaying && !countInBeat && i === currentIndex) span.className = 'now';
+      return span;
+    }));
+  };
+  player.subscribe(draw);
+  metronome.subscribe(draw);
+  draw();
+</script>
