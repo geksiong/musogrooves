@@ -6,11 +6,13 @@ A metronome and a backing band for the browser. Give it a chord progression and 
 
 ## Install
 
-The package is not on npm. Install a version tag from GitHub; the tags include the built files, `main` does not:
+Neither package is on npm. Install both from their version tags on GitHub; the tags include the built files, `main` does not:
 
 ```sh
-npm install github:geksiong/musogrooves#v0.1.3
+npm install github:geksiong/musochords#v0.3.1 github:geksiong/musogrooves#v0.1.4
 ```
+
+musochords is a peer dependency: your project chooses the version, and any 0.3.x will do.
 
 ## Metronome
 
@@ -82,7 +84,7 @@ These are carried over unchanged from musobuddy.
 
 ## Development
 
-`npm install` gets musochords from GitHub, at the version tag given in `package.json`.
+`npm install` gets musochords from GitHub for the tests, at the version tag under `devDependencies`. `peerDependencies` has the versions that users of the library may have.
 
 `npm test`, `npm run typecheck`, `npm run build`
 
